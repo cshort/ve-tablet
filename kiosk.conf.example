@@ -1,0 +1,100 @@
+# kiosk.conf — settings for provision-kiosk.sh
+# Copy to kiosk.conf and edit. This file is read by bash, so keep the VAR="value" format.
+
+# ---------------------------------------------------------------- required
+# The page the tablet shows. Include http:// or https:// and the port.
+KIOSK_URL="https://lcara.net/examtools"
+
+# 4-6 digit PIN for exiting the kiosk. Leave empty to be asked each run (keeps it out of this file).
+# On re-runs against an already-provisioned tablet this must match the PIN set on it.
+KIOSK_PIN=""
+
+# Path to a tested FreeKiosk APK so every tablet gets the same version.
+# Leave empty to download the latest release from GitHub (which may be a beta).
+FREEKIOSK_APK="$HOME/Downloads/FreeKiosk.apk"
+
+# ---------------------------------------------------------------- kiosk behaviour
+# Defaults below match freekiosk-backup-2026-09-21T21-41-24.json, the exported settings
+# from the reference tablet (K6m) after it was tested and judged ready for VE sessions.
+PRODUCTION_MODE=true          # true = Back button can't leave the kiosk; false = testing mode
+AUTO_LAUNCH_ON_BOOT=true      # start FreeKiosk after every reboot
+AUTO_RELAUNCH_APP=true        # relaunch FreeKiosk automatically if it crashes or gets closed
+KEEP_SCREEN_ON=true
+AUTO_RELOAD=""                # true/false, or empty to keep FreeKiosk's default (page reload, not app relaunch)
+ALLOW_NOTIFICATIONS=false     # notification shade while locked
+ALLOW_POWER_BUTTON="true"     # true/false power menu while locked, empty = FreeKiosk's default
+ALLOW_SYSTEM_INFO=false       # status bar system info (battery/wifi/etc) while locked
+STATUS_BAR_ENABLED=false      # FreeKiosk's own status bar overlay (separate from Android's)
+BLOCK_FACTORY_RESET=false     # true = tablet can't be factory reset from Settings while managed.
+                               # false matches the reference tablet; consider true for tablets that
+                               # leave the building without supervision.
+
+# Screen brightness and screensaver (blank BRIGHTNESS_* leaves FreeKiosk's own default alone)
+BRIGHTNESS_MANAGEMENT_ENABLED=true  # let FreeKiosk hold brightness at DEFAULT_BRIGHTNESS
+DEFAULT_BRIGHTNESS="0.5"            # 0 (dim) to 1 (max); only used while management is on
+SCREENSAVER_ENABLED=false           # matches the reference tablet (screensaver off)
+
+# ---------------------------------------------------------------- optional: Home Assistant integration
+REST_API_ENABLED=false
+REST_API_PORT="8080"
+REST_API_KEY=""               # required if REST_API_ENABLED=true
+
+MQTT_ENABLED=false
+MQTT_BROKER_URL=""            # e.g. 192.168.1.50
+MQTT_PORT="1883"
+MQTT_USERNAME=""
+MQTT_PASSWORD=""
+MQTT_DEVICE_NAME=""           # defaults to the tablet model
+
+# Any other FreeKiosk ADB setting, as flag/key/value triplets. See FreeKiosk's
+# docs/adb-configuration.md for the full list. Examples:
+# EXTRA_ARGS=( --ez screensaver_enabled true  --es screensaver_delay 300 )
+EXTRA_ARGS=()
+
+# ---------------------------------------------------------------- cleanup
+# Apps to uninstall first (old kiosk apps). They must not be Device Owner.
+UNINSTALL_PACKAGES=( de.ozerov.fully )
+
+# Disable unused preinstalled apps for faster boot and more free RAM.
+# Packages not present on a given model are skipped. Undo with: adb shell pm enable PACKAGE
+DEBLOAT=true
+DISABLE_PACKAGES=(
+  # Google consumer apps
+  com.google.android.youtube
+  com.google.android.apps.youtube.music
+  com.google.android.videos
+  com.google.android.apps.maps
+  com.google.android.gm
+  com.google.android.apps.tachyon
+  com.google.android.apps.docs
+  com.google.android.apps.photosgo
+  com.google.android.apps.photos
+  com.google.android.apps.searchlite
+  com.google.android.apps.assistant
+  com.google.android.calendar
+  com.google.android.apps.messaging
+  com.google.android.apps.subscriptions.red
+  com.google.android.apps.wellbeing
+  com.google.android.calculator
+  com.google.android.apps.nbu.files
+  # Chrome is safe to disable when WebView is the separate com.google.android.webview package
+  com.android.chrome
+  # AOSP extras
+  com.android.soundrecorder
+  com.android.contacts
+  com.android.egg
+  # Allwinner / YHK factory test and demo apps (seen on the first tablet)
+  com.softwinner.videoplayer
+  com.softwinner.awaiagingdemo
+  com.softwinner.runin
+  com.softwinner.dragonatt
+  com.clock.pt1.keeptesting
+  com.yhk.devicenewtest
+)
+# Never add: com.google.android.webview, com.google.android.gms, com.google.android.gsf,
+# com.android.vending, com.google.android.inputmethod.latin, com.android.settings,
+# com.android.systemui, com.android.launcher3, or the manufacturer's OTA updater.
+
+# ---------------------------------------------------------------- finishing
+REBOOT_TEST=true              # reboot at the end and check FreeKiosk comes back by itself
+DISABLE_ADB_WHEN_DONE=false   # turn off USB debugging at the very end (disconnects ADB)

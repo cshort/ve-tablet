@@ -1,0 +1,11 @@
+# Real config — contains the kiosk PIN and, if used, REST/MQTT secrets.
+kiosk.conf
+
+# Created at runtime by provision-kiosk.sh
+logs/
+cache/
+
+# Don't accidentally commit a downloaded/tested APK
+*.apk
+
+.DS_Store
