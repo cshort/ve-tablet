@@ -11,7 +11,8 @@ Examiner) exam tool (`https://lcara.net/examtools`) and nothing else, using
 | `provision-kiosk.sh` | End-to-end provisioning script. Installs FreeKiosk, sets it as Device Owner, debloats the tablet, pushes kiosk settings, optionally reboot-tests it. |
 | `kiosk.conf.example` | Config template — copy to `kiosk.conf` and edit. `kiosk.conf` itself is gitignored since it can hold the PIN and REST/MQTT secrets. |
 | `reference/` | Exported FreeKiosk settings backups from tablets that have been tested and judged ready, kept as a record of known-good configuration. |
-| `docs/` | Supporting documentation — currently just a placeholder for the VE session setup instruction sheet (not written yet). |
+| `docs/tablet-maintenance.md` | Maintainer-facing guide: prepping a tablet, running the script, post-provisioning checks, re-provisioning, troubleshooting, decommissioning. |
+| `docs/` | Also reserved for a VE session instruction sheet (volunteer-examiner-facing, separate from tablet maintenance) — not written yet. |
 | `logs/`, `cache/` | Created by the script at runtime (per-run logs, downloaded APK cache). Gitignored. |
 
 ## Quick start
@@ -29,6 +30,10 @@ cp kiosk.conf.example kiosk.conf
 The script is safe to re-run against an already-provisioned tablet — already-completed
 steps are detected and skipped. On a re-run, the PIN in `kiosk.conf` must match whatever
 PIN is already set on that tablet.
+
+See [`docs/tablet-maintenance.md`](docs/tablet-maintenance.md) for the full walkthrough —
+tablet prep before you start, post-provisioning manual checks, troubleshooting, and how to
+decommission or re-provision a tablet later.
 
 ## Things that will bite you
 
