@@ -9,6 +9,7 @@ Examiner) exam tool (`https://lcara.net/examtools`) and nothing else, using
 | Path | What |
 |---|---|
 | `provision-kiosk.sh` | End-to-end provisioning script. Installs FreeKiosk, sets it as Device Owner, debloats the tablet, pushes kiosk settings, optionally reboot-tests it. |
+| `update-fleet.sh` | Runs `provision-kiosk.sh` against every tablet currently connected over USB — the "maintenance day" way to roll out an app update or fix config drift across the fleet. There's no free unattended/remote update path; see `docs/tablet-maintenance.md`. |
 | `kiosk.conf.example` | Config template — copy to `kiosk.conf` and edit. `kiosk.conf` itself is gitignored since it can hold the PIN and REST/MQTT secrets. |
 | `reference/` | Exported FreeKiosk settings backups from tablets that have been tested and judged ready, kept as a record of known-good configuration. |
 | `docs/tablet-maintenance.md` | Maintainer-facing guide: prepping a tablet, running the script, post-provisioning checks, re-provisioning, troubleshooting, decommissioning. |

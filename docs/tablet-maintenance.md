@@ -121,7 +121,58 @@ log).
   FreeKiosk half-configured): factory reset is the reliable fallback. Re-run this doc from
   [step 2](#2-factory-prep-the-tablet).
 
-## Pinning the APK
+## 8. Keeping the fleet updated
+
+There is **no free, unattended, over-the-air update path** for either the FreeKiosk app
+or the kiosk settings on these tablets. FreeKiosk's REST API only exposes individual
+runtime controls (brightness, URL, reboot, screen on/off, etc.) — not a bulk config push —
+and real remote fleet management (OTA app updates, remote config sync, a dashboard) only
+exists behind **FreeKiosk Cloud**, their paid service (first device free, then a
+per-device monthly licence). We decided to stay on the free, USB/ADB-based path instead
+(see [[freekiosk-handoff]] in project memory for the full tradeoff if this ever needs
+revisiting as the fleet grows).
+
+What that means in practice: "updating" is a maintenance-day task you do by hand,
+periodically, with every tablet physically on hand.
+
+### Updating the FreeKiosk app
+
+1. Check [GitHub Releases](https://github.com/RushB-fr/freekiosk/releases) for a new
+   **stable** tag (not `-beta.N`).
+2. Download it and test it on one spare/non-session tablet first — run
+   `./provision-kiosk.sh -a path/to/new.apk -s THAT_SERIAL` and go through the
+   [manual checks](#4-after-it-finishes-manual-checks) again.
+3. Once it's good, update `FREEKIOSK_APK` in `kiosk.conf` to point at it.
+4. Roll it out to the rest of the fleet with `./update-fleet.sh` (see below).
+
+### Updating the whole fleet at once
+
+`update-fleet.sh` runs `provision-kiosk.sh` against every tablet currently in `adb
+devices`' `device` state, one after another:
+
+```sh
+./update-fleet.sh        # prompts per tablet, same as provision-kiosk.sh
+./update-fleet.sh -y     # no prompts, for a known-good kiosk.conf
+```
+
+Because `provision-kiosk.sh` is idempotent, this is safe to run on tablets that are
+already fully provisioned — Device Owner and debloat steps are skipped automatically, and
+only the FreeKiosk reinstall (which is how an app version bump actually reaches a tablet)
+and the config push happen. This is also the fix for **config drift** — if someone
+changed a setting by hand in the FreeKiosk UI, re-running this puts it back to whatever
+`kiosk.conf` says.
+
+### Android OS security patches
+
+This is separate from FreeKiosk and `provision-kiosk.sh` entirely — there's no reliable,
+cross-OEM ADB command to script it, and the manufacturer's OTA updater package is
+deliberately left enabled (never add it to `DISABLE_PACKAGES`) so the tablet *can* check
+on its own. Periodically, on each tablet: Settings > System > System update > check for
+updates. There's a real tradeoff here — an OS update could change behavior on a locked
+Device Owner kiosk — so treat it as a deliberate, tested action per tablet rather than
+something to turn on and forget, the same way we treat the FreeKiosk APK version above.
+
+### Pinning the APK
 
 Set `FREEKIOSK_APK` in `kiosk.conf` to a local path for a release you've already tested,
 so every tablet in the fleet gets the identical build:
